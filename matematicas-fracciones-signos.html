@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matemáticas: Fracciones y Ley de Signos</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Caveat:wght@400;600;700&display=swap');
+
+:root {
+  --bg: #fdf6e3;
+  --paper: #fffdf5;
+  --lines: #e8dfc8;
+  --ink: #2d2416;
+  --muted: #8a7a5a;
+  --frac-color: #c0392b;
+  --sign-color: #1a5276;
+  --green: #1e8449;
+  --orange: #d35400;
+  --purple: #6c3483;
+  --yellow: #f39c12;
+  --highlight: #fef9c3;
+  --correct: #d5f5e3;
+  --wrong: #fadbd8;
+  --shadow: rgba(0,0,0,0.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  background-image: 
+    radial-gradient(circle at 20% 80%, rgba(192,57,43,0.05) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(26,82,118,0.05) 0%, transparent 50%);
+  font-family: 'Nunito', sans-serif;
+  color: var(--ink);
+  min-height: 100vh;
+  padding-bottom: 60px;
+}
+
+/* Header */
+.hero {
+  background: linear-gradient(135deg, #c0392b 0%, #922b21 100%);
+  padding: 48px 32px 56px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+}
+.hero::before {
+  content: '➗';
+  position: absolute;
+  font-size: 200px;
+  opacity: 0.06;
+  top: -20px; right: -20px;
+  animation: spin 30s linear infinite;
+}
+.hero::after {
+  content: '±';
+  position: absolute;
+  font-size: 180px;
+  opacity: 0.06;
+  bottom: -40px; left: 20px;
+  animation: spin 25s linear infinite reverse;
+}
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+.hero h1 {
+  font-family: 'Caveat', cursive;
+  font-size: clamp(36px, 6vw, 64px);
+  color: #fff;
+  line-height: 1.1;
+  margin-bottom: 12px;
+  text-shadow: 2px 3px 0 rgba(0,0,0,0.2);
+}
+.hero p {
+  color: rgba(255,255,255,0.85);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+/* Nav tabs */
+.nav-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px 20px 0;
+  flex-wrap: wrap;
+}
+.tab-btn {
+  padding: 10px 24px;
+  border-radius: 100px;
+  border: 2px solid transparent;
+  font-family: 'Nunito', sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.25s;
+  letter-spacing: 0.3px;
+}
+.tab-btn.frac { background: #fadbd8; color: var(--frac-color); border-color: #f1948a; }
+.tab-btn.sign { background: #d6eaf8; color: var(--sign-color); border-color: #85c1e9; }
+.tab-btn.ej { background: #d5f5e3; color: var(--green); border-color: #82e0aa; }
+.tab-btn.active, .tab-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px var(--shadow); }
+.tab-btn.frac.active { background: var(--frac-color); color: #fff; }
+.tab-btn.sign.active { background: var(--sign-color); color: #fff; }
+.tab-btn.ej.active { background: var(--green); color: #fff; }
+
+/* Sections */
+.section { display: none; }
+.section.active { display: block; }
+
+/* Container */
+.container { max-width: 900px; margin: 0 auto; padding: 32px 20px; }
+
+/* Section title */
+.sec-title {
+  font-family: 'Caveat', cursive;
+  font-size: 40px;
+  font-weight: 700;
+  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sec-title.red { color: var(--frac-color); }
+.sec-title.blue { color: var(--sign-color); }
+.sec-title.green { color: var(--green); }
+
+/* Concept box */
+.concept-box {
+  background: var(--paper);
+  border-radius: 16px;
+  padding: 24px 28px;
+  margin-bottom: 24px;
+  border-left: 6px solid;
+  box-shadow: 0 2px 12px var(--shadow);
+  position: relative;
+  /* notebook lines */
+  background-image: repeating-linear-gradient(transparent, transparent 27px, var(--lines) 27px, var(--lines) 28px);
+  background-position: 0 36px;
+}
+.concept-box.red { border-color: var(--frac-color); }
+.concept-box.blue { border-color: var(--sign-color); }
+.concept-box.orange { border-color: var(--orange); }
+.concept-box.purple { border-color: var(--purple); }
+.concept-box.green { border-color: var(--green); }
+
+.concept-title {
+  font-family: 'Caveat', cursive;
+  font-size: 26px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+.concept-box.red .concept-title { color: var(--frac-color); }
+.concept-box.blue .concept-title { color: var(--sign-color); }
+.concept-box.orange .concept-title { color: var(--orange); }
+.concept-box.purple .concept-title { color: var(--purple); }
+.concept-box.green .concept-title { color: var(--green); }
+
+.concept-box p {
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+/* Fraction display */
+.frac-display {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+  margin: 0 4px;
+  vertical-align: middle;
+}
+.frac-display .num {
+  border-bottom: 2px solid currentColor;
+  padding: 0 4px 2px;
+  font-weight: 800;
+}
+.frac-display .den {
+  padding: 2px 4px 0;
+  font-weight: 800;
+}
+
+/* Step-by-step example */
+.example-card {
+  background: var(--paper);
+  border-radius: 16px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+  box-shadow: 0 3px 16px var(--shadow);
+  border: 2px solid var(--lines);
+  background-image: repeating-linear-gradient(transparent, transparent 27px, var(--lines) 27px, var(--lines) 28px);
+  background-position: 0 44px;
+}
+
+.example-label {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.label-red { background: var(--frac-color); color: #fff; }
+.label-blue { background: var(--sign-color); color: #fff; }
+.label-orange { background: var(--orange); color: #fff; }
+.label-green { background: var(--green); color: #fff; }
+.label-purple { background: var(--purple); color: #fff; }
+
+.example-problem {
+  font-family: 'Caveat', cursive;
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  color: var(--ink);
+  line-height: 1.4;
+}
+
+.steps { list-style: none; }
+.step {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 14px;
+  align-items: flex-start;
+  animation: fadeIn 0.3s ease;
+}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+.step-num {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  font-weight: 900;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.step-num.red { background: var(--frac-color); color: #fff; }
+.step-num.blue { background: var(--sign-color); color: #fff; }
+.step-num.green { background: var(--green); color: #fff; }
+.step-num.orange { background: var(--orange); color: #fff; }
+.step-num.purple { background: var(--purple); color: #fff; }
+
+.step-content {
+  font-size: 15px;
+  line-height: 1.7;
+  flex: 1;
+}
+.step-content strong { font-weight: 800; }
+
+.math-line {
+  background: var(--highlight);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-family: 'Caveat', cursive;
+  font-size: 22px;
+  font-weight: 600;
+  display: inline-block;
+  margin: 4px 0;
+  border: 1px solid #f0d060;
+}
+
+.result-box {
+  background: linear-gradient(135deg, #d5f5e3, #a9dfbf);
+  border: 2px solid var(--green);
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-family: 'Caveat', cursive;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--green);
+  display: inline-block;
+  margin-top: 8px;
+}
+.result-box.orange { background: linear-gradient(135deg, #fdebd0, #f9c9a0); border-color: var(--orange); color: var(--orange); }
+.result-box.blue { background: linear-gradient(135deg, #d6eaf8, #a9cce3); border-color: var(--sign-color); color: var(--sign-color); }
+.result-box.purple { background: linear-gradient(135deg, #e8daef, #d2b4de); border-color: var(--purple); color: var(--purple); }
+
+/* Sign rule table */
+.sign-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px var(--shadow);
+}
+.sign-table th {
+  background: var(--sign-color);
+  color: #fff;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+}
+.sign-table td {
+  padding: 12px 16px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  border-bottom: 1px solid var(--lines);
+}
+.sign-table tr:last-child td { border-bottom: none; }
+.sign-table tr:nth-child(even) td { background: rgba(26,82,118,0.05); }
+.pos { color: var(--green); }
+.neg { color: var(--frac-color); }
+
+/* Exercises section */
+.exercise-card {
+  background: var(--paper);
+  border-radius: 16px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+  box-shadow: 0 3px 16px var(--shadow);
+  border: 2px solid var(--lines);
+  background-image: repeating-linear-gradient(transparent, transparent 27px, var(--lines) 27px, var(--lines) 28px);
+  background-position: 0 44px;
+}
+
+.exercise-num {
+  font-family: 'Caveat', cursive;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.exercise-problem {
+  font-family: 'Caveat', cursive;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+.reveal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 22px;
+  border-radius: 100px;
+  border: 2px solid;
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.3px;
+  background: transparent;
+}
+.reveal-btn.red { color: var(--frac-color); border-color: var(--frac-color); }
+.reveal-btn.blue { color: var(--sign-color); border-color: var(--sign-color); }
+.reveal-btn.green { color: var(--green); border-color: var(--green); }
+.reveal-btn.orange { color: var(--orange); border-color: var(--orange); }
+.reveal-btn:hover { color: #fff; }
+.reveal-btn.red:hover { background: var(--frac-color); }
+.reveal-btn.blue:hover { background: var(--sign-color); }
+.reveal-btn.green:hover { background: var(--green); }
+.reveal-btn.orange:hover { background: var(--orange); }
+
+.answer-box {
+  display: none;
+  margin-top: 16px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  border: 2px dashed;
+  animation: fadeIn 0.3s ease;
+}
+.answer-box.show { display: block; }
+.answer-box.red { background: #fff5f5; border-color: var(--frac-color); }
+.answer-box.blue { background: #f0f7ff; border-color: var(--sign-color); }
+.answer-box.green { background: var(--correct); border-color: var(--green); }
+.answer-box.orange { background: #fff8f0; border-color: var(--orange); }
+
+.answer-title {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  color: var(--muted);
+}
+.answer-steps {
+  font-size: 14px;
+  line-height: 1.8;
+}
+.answer-final {
+  font-family: 'Caveat', cursive;
+  font-size: 26px;
+  font-weight: 700;
+  margin-top: 8px;
+  display: block;
+}
+
+/* Progress bar */
+.progress-bar {
+  position: fixed;
+  top: 0; left: 0;
+  height: 4px;
+  background: var(--yellow);
+  transition: width 0.3s;
+  z-index: 100;
+}
+
+/* Sticky header */
+.sticky-nav {
+  position: sticky;
+  top: 0;
+  background: rgba(253,246,227,0.95);
+  backdrop-filter: blur(8px);
+  z-index: 50;
+  box-shadow: 0 2px 12px var(--shadow);
+  padding: 8px 20px;
+}
+
+/* Tip box */
+.tip {
+  background: #fffbea;
+  border: 2px solid #f39c12;
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin: 16px 0;
+  font-size: 14px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  line-height: 1.7;
+}
+.tip-icon { font-size: 20px; flex-shrink: 0; }
+
+/* Grid for exercises */
+.exercises-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 20px;
+}
+
+/* Divider */
+.divider {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--lines), transparent);
+  margin: 32px 0;
+}
+
+/* mcm box */
+.mcm-box {
+  background: rgba(192,57,43,0.08);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-family: 'Caveat', cursive;
+  font-size: 19px;
+  font-weight: 600;
+  margin: 8px 0;
+  color: var(--frac-color);
+  line-height: 1.8;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .exercises-grid { grid-template-columns: 1fr; }
+  .hero { padding: 36px 16px 48px; }
+  .container { padding: 20px 14px; }
+  .example-card, .exercise-card, .concept-box { padding: 18px 16px; }
+  .example-problem { font-size: 26px; }
+  .exercise-problem { font-size: 24px; }
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress"></div>
+
+<div class="hero">
+  <h1>✏️ Fracciones y<br>Ley de Signos</h1>
+  <p>Ejemplos explicados paso a paso · Ejercicios con respuestas</p>
+</div>
+
+<div class="sticky-nav">
+  <div class="nav-tabs">
+    <button class="tab-btn frac active" onclick="showSection('fracciones')">➕➖ Suma y Resta de Fracciones</button>
+    <button class="tab-btn sign" onclick="showSection('signos')">± Ley de los Signos</button>
+    <button class="tab-btn ej" onclick="showSection('ejercicios')">📝 Practica Tú Mismo</button>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 1: FRACCIONES -->
+<!-- ============================================================ -->
+<div id="fracciones" class="section active">
+<div class="container">
+
+  <div class="sec-title red">➕➖ Suma y Resta de Fracciones</div>
+
+  <!-- Concepto base -->
+  <div class="concept-box red">
+    <div class="concept-title">📚 ¿Qué necesitamos saber antes?</div>
+    <p>Una fracción tiene dos partes:
+      <strong>Numerador</strong> (número de arriba) y <strong>Denominador</strong> (número de abajo).</p>
+    <p style="text-align:center; font-size: 32px; font-family:'Caveat',cursive; margin: 12px 0;">
+      <span class="frac-display" style="color:var(--frac-color); font-size:36px;">
+        <span class="num">Numerador</span>
+        <span class="den">Denominador</span>
+      </span>
+    </p>
+    <p>La <strong>regla más importante:</strong> solo podemos sumar o restar fracciones cuando tienen el <strong>mismo denominador</strong>. Si no lo tienen, primero hay que igualarlos encontrando el <strong>Mínimo Común Múltiplo (MCM)</strong>.</p>
+  </div>
+
+  <!-- Caso 1: Mismo denominador -->
+  <div class="example-card">
+    <span class="example-label label-red">Caso 1 · Mismo Denominador</span>
+    <div class="example-problem">
+      <span class="frac-display"><span class="num">3</span><span class="den">8</span></span>
+      +
+      <span class="frac-display"><span class="num">2</span><span class="den">8</span></span>
+      = ?
+    </div>
+    <ul class="steps">
+      <li class="step">
+        <div class="step-num red">1</div>
+        <div class="step-content">
+          <strong>Verificar:</strong> ¿Los denominadores son iguales? Sí, ambos son <strong>8</strong>. ¡Perfecto! Podemos operar directamente.
+        </div>
+      </li>
+      <li class="step">
+        <div class="step-num red">2</div>
+        <div class="step-content">
+          <strong>Sumamos solo los numeradores</strong> y conservamos el denominador:
+          <div class="math-line">3 + 2 = 5 → el denominador sigue siendo 8</div>
+        </div>
+      </li>
+      <li class="step">
+        <div class="step-num red">3</div>
+        <div class="step-content">
+          <strong>Resultado:</strong>
+          <span class="result-box">
+            <span class="frac-display"><span class="num">5</span><span class="den">8</span></span>
+          </span>
+        </div>
+      </li>
+    </ul>
+    <div class="tip"><span class="tip-icon">💡</span><span>Con el mismo denominador: <strong>suma/resta numeradores, el denominador NO cambia</strong>.</span></div>
+  </div>
+
+  <!-- Caso 2: Diferente denominador (simple) -->
+  <div class="example-card">
+    <span class="example-label label-red">Caso 2 · Diferente Denominador (Fácil)</span>
+    <div class="example-problem">
+      <span class="frac-display"><span class="num">1</span><span class="den">2</span></span>
+      +
+      <span class="frac-display"><span class="num">1</span><span class="den">4</span></span>
+      = ?
+    </div>
+    <ul class="steps">
+      <li class="step">
+        <div class="step-num red">1</div>
+        <div class="step-content">
+          <strong>Denominadores distintos</strong> (2 y 4). Buscamos el MCM:
+          <div class="mcm-box">Múltiplos de 2: 2, 4, 6, 8...<br>Múltiplos de 4: 4, 8, 12...<br>→ MCM = <strong>4</strong></div>
+        </div>
+      </li>
+      <li class="step">
+        <div class="step-num red">2</div>
+        <div class="step-content">
+          <strong>Convertimos cada fracción</strong> al denominador común (4):
+          <div class="math-line">1/2 → multiplico ×2 arriba y ×2 abajo → 2/4</div>
+          <div class="math-line">1/4 → ya tiene denominador 4 → 1/4</div>
+        </div>
+      </li>
+      <li class="step">
+        <div class="step-num red">3</div>
+        <div class="step-content">
+          <strong>Ahora sí sumamos</strong> los numeradores:
+          <div class="math-line">2/4 + 1/4 = 3/4</div>
+        </div>
+      </li>
+      <li class="step">
+        <div class="step-num red">4</div>
+        <div class="step-content">
+          <strong>Resultado:</strong>
+          <span class="result-box">
+            <span class="frac-display"><span class="num">3</span><span class="den">4</span></span>
+          </span>
+          (ya es irreducible)
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Caso 3: Diferente denominador (MCM real) -->
+  <div class="example-card">
+    <span class="example-label label-orange">Caso 3 · Diferente Denominador (MCM real)</span>
+    <div class="example-problem">
+      <span class="frac-display"><span class="num">2</span><span class="den">3</span></span>
+      +
+      <span class="frac-display"><span class="num">3</span><span class="den">5</span></span>
+      = ?
+    </div>
+    <ul class="steps">
+      <li class="step">
+        <div class="step-num orange">1</div>
+        <div class="step-content">
+          <strong>Buscamos el MCM</strong> de 3 y 5:
+          <div class="mcm-box">Múltiplos de 3: 3, 6, 9, 12, 15...<br>Múltiplos de 5: 5, 10, 15...<br>→ MCM = <strong>15</strong></div>
+        </div>
+      </li>
+      <li class="step">
+        <div class="step-num orange">2</div>
+        <div class="step-content">
+          <strong>Convertimos</strong> ambas fracciones a denominador 15:
+          <div class="math-line">2/3 → ×5 arriba y abajo → 10/15</div>
+          <div class="math-line">3/5 → ×3 arriba y abajo → 9/15</div>
+        </div>
+      </li>
+      <li class="step">
+        <div class="step-num orange">3</div>
+        <div class="step-content">
+          <strong>Sumamos los numeradores:</strong>
+          <div class="math-line">10/15 + 9/15 = 19/15</div>
+        </div>
+      </li>
+      <li class="step">
+        <div class="step-num orange">4</div>
+        <div class="step-content">
+          19 y 15 no tienen factores comunes → la fracción es irreducible.<br>
+          También puede escribirse como número mixto: <strong>1 y 4/15</strong>
+          <span class="result-box orange" style="margin-top:8px; display:block; width:fit-content;">
+            <span class="frac-display"><span class="num">19</span><span class="den">15</span></span>
+          </span>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Caso 4: Resta de fracciones -->
+  <div class="example-card">
+    <span class="example-label label-purple">Caso 4 · Resta de Fracciones</span>
+    <div class="example-problem">
+      <span class="frac-display"><span class="num">5</span><span class="den">6</span></span>
+      −
+      <span class="frac-display"><span class="num">1</span><span class="den">4</span></span>
+      = ?
+    </div>
+    <ul class="steps">
+      <li class="step">
+        <div class="step-num purple">1</div>
+        <div class="step-content">
+          <strong>MCM de 6 y 4:</strong>
+          <div class="mcm-box">Múltiplos de 6: 6, 12, 18...<br>Múltiplos de 4: 4, 8, 12...<br>→ MCM = <strong>12</strong></div>
+        </div>
+      </li>
+      <li class="step">
+        <div class="step-num purple">2</div>
+        <div class="step-content">
+          <strong>Convertimos:</strong>
+          <div class="math-line">5/6 → ×2 → 10/12</div>
+          <div class="math-line">1/4 → ×3 → 3/12</div>
+        </div>
+      </li>
+      <li class="step">
+        <div class="step-num purple">3</div>
+        <div class="step-content">
+          <strong>Restamos numeradores:</strong>
+          <div class="math-line">10/12 − 3/12 = 7/12</div>
+        </div>
+      </li>
+      <li class="step">
+        <div class="step-num purple">4</div>
+        <div class="step-content">
+          7 y 12 no tienen factores comunes → irreducible.
+          <span class="result-box purple" style="margin-top:8px; display:block; width:fit-content;">
+            <span class="frac-display"><span class="num">7</span><span class="den">12</span></span>
+          </span>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Caso 5: Suma con 3 fracciones -->
+  <div class="example-card">
+    <span class="example-label label-green">Caso 5 · Tres Fracciones</span>
+    <div class="example-problem">
+      <span class="frac-display"><span class="num">1</span><span class="den">2</span></span>
+      +
+      <span class="frac-display"><span class="num">1</span><span class="den">3</span></span>
+      +
+      <span class="frac-display"><span class="num">1</span><span class="den">6</span></span>
+      = ?
+    </div>
+    <ul class="steps">
+      <li class="step">
+        <div class="step-num green">1</div>
+        <div class="step-content">
+          <strong>MCM de 2, 3 y 6:</strong>
+          <div class="mcm-box">Múltiplos de 6: 6, 12...<br>6 ya es múltiplo de 2 y de 3 → MCM = <strong>6</strong></div>
+        </div>
+      </li>
+      <li class="step">
+        <div class="step-num green">2</div>
+        <div class="step-content">
+          <strong>Convertimos las tres:</strong>
+          <div class="math-line">1/2 → ×3 → 3/6</div>
+          <div class="math-line">1/3 → ×2 → 2/6</div>
+          <div class="math-line">1/6 → ya está → 1/6</div>
+        </div>
+      </li>
+      <li class="step">
+        <div class="step-num green">3</div>
+        <div class="step-content">
+          <strong>Sumamos:</strong>
+          <div class="math-line">3/6 + 2/6 + 1/6 = 6/6</div>
+        </div>
+      </li>
+      <li class="step">
+        <div class="step-num green">4</div>
+        <div class="step-content">
+          6/6 = 1. ¡La suma de esas tres fracciones es exactamente 1!
+          <span class="result-box">= 1 (entero)</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 2: SIGNOS -->
+<!-- ============================================================ -->
+<div id="signos" class="section">
+<div class="container">
+
+  <div class="sec-title blue">± Ley de los Signos</div>
+
+  <!-- Tabla de signos -->
+  <div class="concept-box blue">
+    <div class="concept-title">📋 La Tabla Maestra de Signos</div>
+    <p>La ley de los signos define el resultado cuando multiplicamos o dividimos números positivos y negativos. Aprende esta tabla de memoria:</p>
+    <table class="sign-table">
+      <thead>
+        <tr>
+          <th>Primer número</th>
+          <th>Operación</th>
+          <th>Segundo número</th>
+          <th>Resultado</th>
+          <th>Ejemplo</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="pos">+ positivo</td>
+          <td>× ó ÷</td>
+          <td class="pos">+ positivo</td>
+          <td class="pos">✅ POSITIVO (+)</td>
+          <td class="pos">(+3) × (+4) = +12</td>
+        </tr>
+        <tr>
+          <td class="neg">− negativo</td>
+          <td>× ó ÷</td>
+          <td class="neg">− negativo</td>
+          <td class="pos">✅ POSITIVO (+)</td>
+          <td class="pos">(−3) × (−4) = +12</td>
+        </tr>
+        <tr>
+          <td class="pos">+ positivo</td>
+          <td>× ó ÷</td>
+          <td class="neg">− negativo</td>
+          <td class="neg">❌ NEGATIVO (−)</td>
+          <td class="neg">(+3) × (−4) = −12</td>
+        </tr>
+        <tr>
+          <td class="neg">− negativo</td>
+          <td>× ó ÷</td>
+          <td class="pos">+ positivo</td>
+          <td class="neg">❌ NEGATIVO (−)</td>
+          <td class="neg">(−3) × (+4) = −12</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="tip"><span class="tip-icon">🧠</span><span><strong>Truco para recordarlo:</strong> Signos iguales → resultado POSITIVO. Signos distintos → resultado NEGATIVO. ¡Así de simple!</span></div>
+  </div>
+
+  <!-- Suma y resta con signos -->
+  <div class="concept-box blue">
+    <div class="concept-title">➕➖ Suma y Resta con Números Negativos</div>
+    <p><strong>Regla 1 — Mismo signo:</strong> suma los números y conserva el signo.</p>
+    <div class="math-line">(+5) + (+3) = +8 &nbsp;&nbsp;&nbsp; (−5) + (−3) = −8</div>
+    <p style="margin-top:12px"><strong>Regla 2 — Signos distintos:</strong> resta el menor del mayor y usa el signo del mayor.</p>
+    <div class="math-line">(+7) + (−4) = +3 &nbsp;&nbsp;&nbsp; (−7) + (+4) = −3</div>
+    <p style="margin-top:12px"><strong>Regla 3 — Restar un negativo:</strong> restar un negativo es lo mismo que sumar su positivo.</p>
+    <div class="math-line">(+5) − (−3) = (+5) + (+3) = 8</div>
+  </div>
+
+  <!-- Ejemplo 1: Multiplicación signos -->
+  <div class="example-card">
+    <span class="example-label label-blue">Ejemplo 1 · Multiplicación</span>
+    <div class="example-problem">(−4) × (−7) = ?</div>
+    <ul class="steps">
+      <li class="step">
+        <div class="step-num blue">1</div>
+        <div class="step-content">
+          <strong>Identificamos los signos:</strong> negativo × negativo.
+          <div class="math-line">− × − = + ✅</div>
+        </div>
+      </li>
+      <li class="step">
+        <div class="step-num blue">2</div>
+        <div class="step-content">
+          <strong>Multiplicamos los valores absolutos</strong> (sin signo):
+          <div class="math-line">4 × 7 = 28</div>
+        </div>
+      </li>
+      <li class="step">
+        <div class="step-num blue">3</div>
+        <div class="step-content">
+          <strong>Aplicamos el signo</strong> positivo al resultado:
+          <span class="result-box blue">+28</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Ejemplo 2: División -->
+  <div class="example-card">
+    <span class="example-label label-blue">Ejemplo 2 · División</span>
+    <div class="example-problem">(−36) ÷ (+9) = ?</div>
+    <ul class="steps">
+      <li class="step">
+        <div class="step-num blue">1</div>
+        <div class="step-content">
+          <strong>Signos:</strong> negativo ÷ positivo = <strong>NEGATIVO</strong>
+          <div class="math-line">− ÷ + = −</div>
+        </div>
+      </li>
+      <li class="step">
+        <div class="step-num blue">2</div>
+        <div class="step-content">
+          <strong>Dividimos los valores:</strong>
+          <div class="math-line">36 ÷ 9 = 4</div>
+        </div>
+      </li>
+      <li class="step">
+        <div class="step-num blue">3</div>
+        <div class="step-content">
+          Aplicamos signo negativo:
+          <span class="result-box blue">−4</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Ejemplo 3: Suma negativos -->
+  <div class="example-card">
+    <span class="example-label label-blue">Ejemplo 3 · Suma con Negativos</span>
+    <div class="example-problem">(−8) + (+5) + (−3) = ?</div>
+    <ul class="steps">
+      <li class="step">
+        <div class="step-num blue">1</div>
+        <div class="step-content">
+          <strong>Agrupamos positivos y negativos por separado:</strong>
+          <div class="math-line">Positivos: +5</div>
+          <div class="math-line">Negativos: −8 + (−3) = −11</div>
+        </div>
+      </li>
+      <li class="step">
+        <div class="step-num blue">2</div>
+        <div class="step-content">
+          <strong>Combinamos:</strong> signos distintos → restamos y usamos el signo del mayor valor absoluto.
+          <div class="math-line">+5 y −11 → |11| > |5| → signo negativo</div>
+          <div class="math-line">11 − 5 = 6 → resultado: −6</div>
+        </div>
+      </li>
+      <li class="step">
+        <div class="step-num blue">3</div>
+        <div class="step-content">
+          <span class="result-box blue">−6</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Ejemplo 4: Restar un negativo -->
+  <div class="example-card">
+    <span class="example-label label-blue">Ejemplo 4 · Restar un Negativo</span>
+    <div class="example-problem">(+10) − (−6) = ?</div>
+    <ul class="steps">
+      <li class="step">
+        <div class="step-num blue">1</div>
+        <div class="step-content">
+          <strong>Restar un negativo = sumar su positivo.</strong> Cambiamos la operación:
+          <div class="math-line">(+10) − (−6) = (+10) + (+6)</div>
+        </div>
+      </li>
+      <li class="step">
+        <div class="step-num blue">2</div>
+        <div class="step-content">
+          <strong>Ahora sumamos normalmente:</strong>
+          <div class="math-line">10 + 6 = 16</div>
+        </div>
+      </li>
+      <li class="step">
+        <div class="step-num blue">3</div>
+        <div class="step-content">
+          <span class="result-box blue">+16</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Ejemplo 5: Expresión mixta -->
+  <div class="example-card">
+    <span class="example-label label-blue">Ejemplo 5 · Expresión Completa</span>
+    <div class="example-problem">(−3) × (+2) + (−5) × (−4) = ?</div>
+    <ul class="steps">
+      <li class="step">
+        <div class="step-num blue">1</div>
+        <div class="step-content">
+          <strong>Primero resolvemos las multiplicaciones</strong> (por jerarquía de operaciones):
+          <div class="math-line">(−3) × (+2): − × + = − → −6</div>
+          <div class="math-line">(−5) × (−4): − × − = + → +20</div>
+        </div>
+      </li>
+      <li class="step">
+        <div class="step-num blue">2</div>
+        <div class="step-content">
+          <strong>Ahora sumamos los resultados:</strong>
+          <div class="math-line">(−6) + (+20)</div>
+        </div>
+      </li>
+      <li class="step">
+        <div class="step-num blue">3</div>
+        <div class="step-content">
+          Signos distintos → |20| > |6| → positivo → 20 − 6 = 14
+          <span class="result-box blue">+14</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 3: EJERCICIOS -->
+<!-- ============================================================ -->
+<div id="ejercicios" class="section">
+<div class="container">
+
+  <div class="sec-title green">📝 ¡Practica Tú Mismo!</div>
+
+  <div class="concept-box green">
+    <div class="concept-title">🎯 ¿Cómo usar esta sección?</div>
+    <p>Intenta resolver cada ejercicio en tu cuaderno. Cuando estés listo, presiona <strong>"Ver Respuesta"</strong> para ver la solución paso a paso. ¡No hagas trampa! 😄</p>
+  </div>
+
+  <div class="divider"></div>
+
+  <div style="font-family:'Caveat',cursive; font-size:28px; color:var(--frac-color); margin-bottom: 16px; font-weight:700;">
+    ➕➖ Ejercicios de Fracciones
+  </div>
+
+  <div class="exercises-grid">
+
+    <!-- E1 -->
+    <div class="exercise-card">
+      <div class="exercise-num">Ejercicio 1</div>
+      <div class="exercise-problem">
+        <span class="frac-display"><span class="num">2</span><span class="den">7</span></span>
+        +
+        <span class="frac-display"><span class="num">3</span><span class="den">7</span></span>
+        = ?
+      </div>
+      <button class="reveal-btn red" onclick="reveal('e1')">👁️ Ver Respuesta</button>
+      <div id="e1" class="answer-box red">
+        <div class="answer-title">✅ Solución</div>
+        <div class="answer-steps">
+          Mismo denominador (7).<br>
+          Sumamos numeradores: 2 + 3 = 5.<br>
+          Denominador permanece igual.
+        </div>
+        <span class="answer-final" style="color:var(--frac-color)">
+          = <span class="frac-display"><span class="num">5</span><span class="den">7</span></span>
+        </span>
+      </div>
+    </div>
+
+    <!-- E2 -->
+    <div class="exercise-card">
+      <div class="exercise-num">Ejercicio 2</div>
+      <div class="exercise-problem">
+        <span class="frac-display"><span class="num">5</span><span class="den">9</span></span>
+        −
+        <span class="frac-display"><span class="num">2</span><span class="den">9</span></span>
+        = ?
+      </div>
+      <button class="reveal-btn red" onclick="reveal('e2')">👁️ Ver Respuesta</button>
+      <div id="e2" class="answer-box red">
+        <div class="answer-title">✅ Solución</div>
+        <div class="answer-steps">
+          Mismo denominador (9).<br>
+          Restamos numeradores: 5 − 2 = 3.
+        </div>
+        <span class="answer-final" style="color:var(--frac-color)">
+          = <span class="frac-display"><span class="num">3</span><span class="den">9</span></span>
+          = <span class="frac-display"><span class="num">1</span><span class="den">3</span></span> (simplificado ÷3)
+        </span>
+      </div>
+    </div>
+
+    <!-- E3 -->
+    <div class="exercise-card">
+      <div class="exercise-num">Ejercicio 3</div>
+      <div class="exercise-problem">
+        <span class="frac-display"><span class="num">1</span><span class="den">3</span></span>
+        +
+        <span class="frac-display"><span class="num">1</span><span class="den">6</span></span>
+        = ?
+      </div>
+      <button class="reveal-btn red" onclick="reveal('e3')">👁️ Ver Respuesta</button>
+      <div id="e3" class="answer-box red">
+        <div class="answer-title">✅ Solución</div>
+        <div class="answer-steps">
+          MCM(3,6) = 6.<br>
+          1/3 → ×2 → 2/6<br>
+          1/6 → ya está → 1/6<br>
+          2/6 + 1/6 = 3/6
+        </div>
+        <span class="answer-final" style="color:var(--frac-color)">
+          = <span class="frac-display"><span class="num">3</span><span class="den">6</span></span>
+          = <span class="frac-display"><span class="num">1</span><span class="den">2</span></span> (simplificado ÷3)
+        </span>
+      </div>
+    </div>
+
+    <!-- E4 -->
+    <div class="exercise-card">
+      <div class="exercise-num">Ejercicio 4</div>
+      <div class="exercise-problem">
+        <span class="frac-display"><span class="num">3</span><span class="den">4</span></span>
+        −
+        <span class="frac-display"><span class="num">1</span><span class="den">6</span></span>
+        = ?
+      </div>
+      <button class="reveal-btn red" onclick="reveal('e4')">👁️ Ver Respuesta</button>
+      <div id="e4" class="answer-box red">
+        <div class="answer-title">✅ Solución</div>
+        <div class="answer-steps">
+          MCM(4,6) = 12.<br>
+          3/4 → ×3 → 9/12<br>
+          1/6 → ×2 → 2/12<br>
+          9/12 − 2/12 = 7/12
+        </div>
+        <span class="answer-final" style="color:var(--frac-color)">
+          = <span class="frac-display"><span class="num">7</span><span class="den">12</span></span>
+        </span>
+      </div>
+    </div>
+
+    <!-- E5 -->
+    <div class="exercise-card">
+      <div class="exercise-num">Ejercicio 5</div>
+      <div class="exercise-problem">
+        <span class="frac-display"><span class="num">2</span><span class="den">5</span></span>
+        +
+        <span class="frac-display"><span class="num">1</span><span class="den">3</span></span>
+        = ?
+      </div>
+      <button class="reveal-btn red" onclick="reveal('e5')">👁️ Ver Respuesta</button>
+      <div id="e5" class="answer-box red">
+        <div class="answer-title">✅ Solución</div>
+        <div class="answer-steps">
+          MCM(5,3) = 15.<br>
+          2/5 → ×3 → 6/15<br>
+          1/3 → ×5 → 5/15<br>
+          6/15 + 5/15 = 11/15
+        </div>
+        <span class="answer-final" style="color:var(--frac-color)">
+          = <span class="frac-display"><span class="num">11</span><span class="den">15</span></span>
+        </span>
+      </div>
+    </div>
+
+    <!-- E6 -->
+    <div class="exercise-card">
+      <div class="exercise-num">Ejercicio 6 ⭐ Desafío</div>
+      <div class="exercise-problem">
+        <span class="frac-display"><span class="num">3</span><span class="den">8</span></span>
+        +
+        <span class="frac-display"><span class="num">5</span><span class="den">12</span></span>
+        −
+        <span class="frac-display"><span class="num">1</span><span class="den">6</span></span>
+        = ?
+      </div>
+      <button class="reveal-btn red" onclick="reveal('e6')">👁️ Ver Respuesta</button>
+      <div id="e6" class="answer-box red">
+        <div class="answer-title">✅ Solución</div>
+        <div class="answer-steps">
+          MCM(8,12,6) = 24.<br>
+          3/8 → ×3 → 9/24<br>
+          5/12 → ×2 → 10/24<br>
+          1/6 → ×4 → 4/24<br>
+          9/24 + 10/24 − 4/24 = 15/24
+        </div>
+        <span class="answer-final" style="color:var(--frac-color)">
+          = <span class="frac-display"><span class="num">15</span><span class="den">24</span></span>
+          = <span class="frac-display"><span class="num">5</span><span class="den">8</span></span> (÷3)
+        </span>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="divider"></div>
+
+  <div style="font-family:'Caveat',cursive; font-size:28px; color:var(--sign-color); margin-bottom: 16px; font-weight:700;">
+    ± Ejercicios de Ley de Signos
+  </div>
+
+  <div class="exercises-grid">
+
+    <!-- S1 -->
+    <div class="exercise-card">
+      <div class="exercise-num">Ejercicio 7</div>
+      <div class="exercise-problem">(−5) × (−6) = ?</div>
+      <button class="reveal-btn blue" onclick="reveal('s1')">👁️ Ver Respuesta</button>
+      <div id="s1" class="answer-box blue">
+        <div class="answer-title">✅ Solución</div>
+        <div class="answer-steps">
+          − × − = + (signos iguales → positivo)<br>
+          5 × 6 = 30
+        </div>
+        <span class="answer-final" style="color:var(--sign-color)">= +30</span>
+      </div>
+    </div>
+
+    <!-- S2 -->
+    <div class="exercise-card">
+      <div class="exercise-num">Ejercicio 8</div>
+      <div class="exercise-problem">(+8) × (−3) = ?</div>
+      <button class="reveal-btn blue" onclick="reveal('s2')">👁️ Ver Respuesta</button>
+      <div id="s2" class="answer-box blue">
+        <div class="answer-title">✅ Solución</div>
+        <div class="answer-steps">
+          + × − = − (signos distintos → negativo)<br>
+          8 × 3 = 24
+        </div>
+        <span class="answer-final" style="color:var(--sign-color)">= −24</span>
+      </div>
+    </div>
+
+    <!-- S3 -->
+    <div class="exercise-card">
+      <div class="exercise-num">Ejercicio 9</div>
+      <div class="exercise-problem">(−48) ÷ (−6) = ?</div>
+      <button class="reveal-btn blue" onclick="reveal('s3')">👁️ Ver Respuesta</button>
+      <div id="s3" class="answer-box blue">
+        <div class="answer-title">✅ Solución</div>
+        <div class="answer-steps">
+          − ÷ − = + (signos iguales → positivo)<br>
+          48 ÷ 6 = 8
+        </div>
+        <span class="answer-final" style="color:var(--sign-color)">= +8</span>
+      </div>
+    </div>
+
+    <!-- S4 -->
+    <div class="exercise-card">
+      <div class="exercise-num">Ejercicio 10</div>
+      <div class="exercise-problem">(−7) + (−9) = ?</div>
+      <button class="reveal-btn blue" onclick="reveal('s4')">👁️ Ver Respuesta</button>
+      <div id="s4" class="answer-box blue">
+        <div class="answer-title">✅ Solución</div>
+        <div class="answer-steps">
+          Mismo signo (ambos negativos).<br>
+          Sumamos: 7 + 9 = 16<br>
+          Conservamos el signo negativo.
+        </div>
+        <span class="answer-final" style="color:var(--sign-color)">= −16</span>
+      </div>
+    </div>
+
+    <!-- S5 -->
+    <div class="exercise-card">
+      <div class="exercise-num">Ejercicio 11</div>
+      <div class="exercise-problem">(+15) − (−4) = ?</div>
+      <button class="reveal-btn blue" onclick="reveal('s5')">👁️ Ver Respuesta</button>
+      <div id="s5" class="answer-box blue">
+        <div class="answer-title">✅ Solución</div>
+        <div class="answer-steps">
+          Restar negativo = sumar positivo:<br>
+          (+15) − (−4) = (+15) + (+4)<br>
+          = 15 + 4 = 19
+        </div>
+        <span class="answer-final" style="color:var(--sign-color)">= +19</span>
+      </div>
+    </div>
+
+    <!-- S6 -->
+    <div class="exercise-card">
+      <div class="exercise-num">Ejercicio 12 ⭐ Desafío</div>
+      <div class="exercise-problem">(−2) × (+3) − (−4) × (−5) + (+6) = ?</div>
+      <button class="reveal-btn blue" onclick="reveal('s6')">👁️ Ver Respuesta</button>
+      <div id="s6" class="answer-box blue">
+        <div class="answer-title">✅ Solución</div>
+        <div class="answer-steps">
+          1) Multiplicaciones primero:<br>
+          (−2)×(+3) = −6<br>
+          (−4)×(−5) = +20<br>
+          2) Sustitución:<br>
+          (−6) − (+20) + (+6)<br>
+          = −6 − 20 + 6<br>
+          = −26 + 6 = −20
+        </div>
+        <span class="answer-final" style="color:var(--sign-color)">= −20</span>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Bonus: Fracciones con signos -->
+  <div style="font-family:'Caveat',cursive; font-size:28px; color:var(--purple); margin-bottom: 16px; font-weight:700;">
+    🌟 Bonus: Fracciones con Signos
+  </div>
+
+  <div class="exercises-grid">
+
+    <div class="exercise-card">
+      <div class="exercise-num">Ejercicio 13</div>
+      <div class="exercise-problem">
+        −
+        <span class="frac-display"><span class="num">3</span><span class="den">5</span></span>
+        +
+        <span class="frac-display"><span class="num">1</span><span class="den">5</span></span>
+        = ?
+      </div>
+      <button class="reveal-btn orange" onclick="reveal('b1')">👁️ Ver Respuesta</button>
+      <div id="b1" class="answer-box orange">
+        <div class="answer-title">✅ Solución</div>
+        <div class="answer-steps">
+          Mismo denominador (5).<br>
+          Sumamos con signo: −3 + 1 = −2<br>
+          (negativo mayor → resultado negativo)
+        </div>
+        <span class="answer-final" style="color:var(--orange)">
+          = −<span class="frac-display"><span class="num">2</span><span class="den">5</span></span>
+        </span>
+      </div>
+    </div>
+
+    <div class="exercise-card">
+      <div class="exercise-num">Ejercicio 14</div>
+      <div class="exercise-problem">
+        −
+        <span class="frac-display"><span class="num">1</span><span class="den">2</span></span>
+        −
+        <span class="frac-display"><span class="num">1</span><span class="den">4</span></span>
+        = ?
+      </div>
+      <button class="reveal-btn orange" onclick="reveal('b2')">👁️ Ver Respuesta</button>
+      <div id="b2" class="answer-box orange">
+        <div class="answer-title">✅ Solución</div>
+        <div class="answer-steps">
+          MCM(2,4) = 4.<br>
+          −1/2 → −2/4<br>
+          −1/4 → −1/4<br>
+          Mismo signo (ambos negativos):<br>
+          −2/4 − 1/4 = −3/4
+        </div>
+        <span class="answer-final" style="color:var(--orange)">
+          = −<span class="frac-display"><span class="num">3</span><span class="den">4</span></span>
+        </span>
+      </div>
+    </div>
+
+    <div class="exercise-card">
+      <div class="exercise-num">Ejercicio 15 ⭐⭐ Gran Desafío</div>
+      <div class="exercise-problem">
+        <span class="frac-display"><span class="num">2</span><span class="den">3</span></span>
+        −
+        <span class="frac-display"><span class="num">5</span><span class="den">6</span></span>
+        +
+        (−
+        <span class="frac-display"><span class="num">1</span><span class="den">2</span></span>
+        ) = ?
+      </div>
+      <button class="reveal-btn orange" onclick="reveal('b3')">👁️ Ver Respuesta</button>
+      <div id="b3" class="answer-box orange">
+        <div class="answer-title">✅ Solución</div>
+        <div class="answer-steps">
+          MCM(3,6,2) = 6.<br>
+          2/3 → ×2 → 4/6<br>
+          5/6 → ×1 → 5/6<br>
+          −1/2 → ×3 → −3/6<br>
+          4/6 − 5/6 + (−3/6)<br>
+          = 4/6 − 5/6 − 3/6<br>
+          = (4 − 5 − 3)/6 = −4/6
+        </div>
+        <span class="answer-final" style="color:var(--orange)">
+          = −<span class="frac-display"><span class="num">4</span><span class="den">6</span></span>
+          = −<span class="frac-display"><span class="num">2</span><span class="den">3</span></span> (÷2)
+        </span>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+</div>
+
+<script>
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  const map = { fracciones: 0, signos: 1, ejercicios: 2 };
+  document.querySelectorAll('.tab-btn')[map[id]].classList.add('active');
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function reveal(id) {
+  const box = document.getElementById(id);
+  const isOpen = box.classList.contains('show');
+  box.classList.toggle('show', !isOpen);
+  const btn = box.previousElementSibling;
+  btn.textContent = isOpen ? '👁️ Ver Respuesta' : '🙈 Ocultar';
+}
+
+// Progress bar on scroll
+window.addEventListener('scroll', () => {
+  const el = document.documentElement;
+  const scrollTop = el.scrollTop || document.body.scrollTop;
+  const scrollHeight = el.scrollHeight - el.clientHeight;
+  const progress = (scrollTop / scrollHeight) * 100;
+  document.getElementById('progress').style.width = progress + '%';
+});
+</script>
+</body>
+</html>
